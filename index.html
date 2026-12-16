@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Principia College Solar Farm Dashboard</title>
+  <meta name="description" content="Live solar energy production, cost savings and CO2 reduction from the Principia College solar farm." />
+  <!-- stlite runs Streamlit in the browser (Pyodide). Version pinned on purpose; test before upgrading. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css" />
+  <style>
+    body { margin: 0; font-family: "Source Sans Pro", Arial, sans-serif; background: #fff; }
+    #loading { text-align: center; padding: 80px 20px; color: #14284B; }
+    #loading .bar { width: 220px; height: 6px; margin: 16px auto; background: #E5E7EB; border-radius: 3px; overflow: hidden; }
+    #loading .bar div { width: 40%; height: 100%; background: #C8963E; animation: slide 1.2s infinite ease-in-out; }
+    @keyframes slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <strong>Loading Principia Solar Farm Dashboard...</strong>
+    <div class="bar"><div></div></div>
+    <small>First visit can take a few seconds while the dashboard loads.</small>
+  </div>
+  <div id="root"></div>
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+
+    // Cache-bust data files daily so visitors always get the latest snapshot.
+    const v = new Date().toISOString().slice(0, 10);
+    mount(
+      {
+        requirements: ["plotly==5.*"],
+        entrypoint: "public_app.py",
+        files: {
+          "public_app.py": { url: `./public_app.py?v=${v}` },
+          "solar_core.py": { url: `./solar_core.py?v=${v}` },
+          "data/solar_daily.json": { url: `./data/solar_daily.json?v=${v}` },
+          "data/config.json": { url: `./data/config.json?v=${v}` },
+        },
+        streamlitConfig: {
+          "client.toolbarMode": "minimal",
+          "client.showErrorDetails": false,
+          "theme.base": "light",
+          "theme.primaryColor": "#C8963E",
+        },
+      },
+      document.getElementById("root"),
+    );
+    new MutationObserver((_, obs) => {
+      if (document.querySelector("#root .stApp")) { document.getElementById("loading").remove(); obs.disconnect(); }
+    }).observe(document.getElementById("root"), { childList: true, subtree: true });
+  </script>
+</body>
+</html>

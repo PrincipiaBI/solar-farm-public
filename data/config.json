@@ -1,0 +1,22 @@
+[
+    {
+        "KEY": "KWH_PER_HOME",
+        "VALUE": 10500.0
+    },
+    {
+        "KEY": "KWH_PER_EV_MILE",
+        "VALUE": 0.35
+    },
+    {
+        "KEY": "USD_PER_KWH",
+        "VALUE": 0.1
+    },
+    {
+        "KEY": "TCO2_PER_KWH",
+        "VALUE": 0.00053
+    },
+    {
+        "KEY": "TCO2_PER_CAR_YEAR",
+        "VALUE": 4.6
+    }
+]
