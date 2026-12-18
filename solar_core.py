@@ -88,7 +88,7 @@ def gauge(value: float) -> go.Figure:
 
 def combo_chart(df: pd.DataFrame) -> go.Figure:
     d = df.set_index("PRODUCTION_DATE")
-    roll = d[["PRODUCTION_KWH", "TOTAL_CONSUMPTION", "AVG_AMBIENT_TEMP_F"]].rolling(5, center=True, min_periods=1).mean()
+    roll = d[["PRODUCTION_KWH", "TOTAL_CONSUMPTION", "AVG_AMBIENT_TEMP_F"]]
     fig = go.Figure()
     fig.add_bar(x=roll.index, y=roll["TOTAL_CONSUMPTION"], name="Electrical Consumption",
                 marker_color=NAVY, hovertemplate="%{x|%b %d, %Y}<br>Consumption: %{y:,.0f}<extra></extra>")
@@ -165,29 +165,30 @@ def render(daily: pd.DataFrame, cfg: dict, source_note: str = ""):
     all_pct = pct_supplied(df)
     rng = f"{sel['PRODUCTION_DATE'].min():%-m/%-d/%Y} - {sel['PRODUCTION_DATE'].max():%-m/%-d/%Y}"
 
-    left, mid, right = st.columns([1.15, 1, 1])
+    left, mid = st.columns([1.15, 1])
     with left:
         st.markdown('<div class="sf-title">Key Metrics</div>', unsafe_allow_html=True)
         st.markdown(_card(f"Energy Produced <small>{rng}</small>", f"{m['kwh']:,.0f} kWh"), unsafe_allow_html=True)
         st.markdown(_card("This amount of solar energy could power:",
                           f"{m['homes']:,.0f} homes <small style='color:{GOLD};font-size:.7rem'>OR</small> "
                           f"{_short(m['ev_miles'])} <small>electric car miles</small>"), unsafe_allow_html=True)
-        st.markdown(_card("Estimated Cost Savings", f"${m['savings']:,.0f}"), unsafe_allow_html=True)
         st.markdown(_card("Estimated CO2 Emissions Reduced", f"{m['co2_tons']:,.0f} metric tons",
                           f"Equivalent to {m['cars']:,.0f} cars off the road for a year"), unsafe_allow_html=True)
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown(_card("Estimated Cost Savings", f"${m['savings']:,.0f}"), unsafe_allow_html=True)
+        with c2:
+            st.markdown(_card("Percentage of Principia's Electricity Supplied by Solar Array <small>(All Time)</small>",
+                              f"{all_pct:.1%}"), unsafe_allow_html=True)
     with mid:
         st.markdown(f'<div class="sf-title">Percentage of Principia\'s Electricity Supplied by Solar Array<br>'
                     f'<small>({rng})</small></div>', unsafe_allow_html=True)
         st.plotly_chart(gauge(m["pct"]), use_container_width=True, config={"displayModeBar": False})
-    with right:
-        st.markdown('<div class="sf-title">Percentage of Principia\'s Electricity Supplied by Solar Array<br>'
-                    '<small>(All Time)</small></div>', unsafe_allow_html=True)
-        st.plotly_chart(gauge(all_pct), use_container_width=True, config={"displayModeBar": False})
 
     st.markdown(
         f'<div class="sf-title"><span style="color:{GOLD}">Solar Production</span> versus '
         f'<span style="color:{NAVY}">Electrical Consumption</span> Compared to '
-        f'<span style="color:{GREEN}">Ambient Temp</span><br><small>Five Day Moving Avg</small></div>',
+        f'<span style="color:{GREEN}">Ambient Temp</span><br><small>Daily Values</small></div>',
         unsafe_allow_html=True,
     )
     st.plotly_chart(combo_chart(sel), use_container_width=True, config={"displayModeBar": False})
